@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Network - Paris, Alsace, Bretagne</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { box-sizing: border-box; }
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+    .gradient-bg { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
+    .glow-text { text-shadow: 0 0 20px rgba(99,102,241,0.5), 0 0 40px rgba(99,102,241,0.3); }
+    .card-3d { transform-style: preserve-3d; transition: all 0.4s cubic-bezier(0.23,1,0.32,1); background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
+    .card-3d:hover { transform: translateY(-10px) scale(1.02); border-color: rgba(99,102,241,0.5); box-shadow: 0 20px 40px rgba(99,102,241,0.2); }
+    .card-3d.active { border-color: rgba(99,102,241,0.8); box-shadow: 0 0 30px rgba(99,102,241,0.4); }
+    .floating { animation: floating 3s ease-in-out infinite; }
+    @keyframes floating { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(99,102,241,0.4)} 50%{box-shadow:0 0 40px rgba(99,102,241,0.8)} }
+    .geometric-pattern {
+      background-image:
+        linear-gradient(30deg, rgba(255,255,255,0.02) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.02) 87.5%, rgba(255,255,255,0.02)),
+        linear-gradient(150deg, rgba(255,255,255,0.02) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.02) 87.5%, rgba(255,255,255,0.02));
+      background-size: 80px 140px;
+    }
+    .region-content { opacity: 0; max-height: 0; overflow: hidden; transition: opacity .5s ease, max-height .5s ease; }
+    .region-content.active { opacity: 1; max-height: 2000px; }
+    .tab-indicator {
+      position: absolute;
+      bottom: 6px;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border-radius: 3px;
+      transition: transform 280ms cubic-bezier(.2,.9,.2,1), width 280ms cubic-bezier(.2,.9,.2,1), left 280ms cubic-bezier(.2,.9,.2,1);
+      will-change: transform, width, left;
+    }
+    .cyber-border { position: relative; padding: 2px; background: linear-gradient(45deg,#6366f1,#8b5cf6,#6366f1); background-size:200% 200%; animation: gradient-shift 3s ease infinite; }
+    @keyframes gradient-shift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+    .fade-in { animation: fadeIn .6s ease-in; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:translateY(0) } }
+    .region-tab.active { background: rgba(255,255,255,0.06); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .tabs-wrapper { position: relative; display: inline-block; }
+    .tabs-inner { position: relative; display:flex; gap:0.5rem; padding:0.5rem; }
+    .region-tab { background: transparent; border: none; color: inherit; cursor: pointer; outline: none; }
+    .region-tab:focus { box-shadow: 0 0 0 3px rgba(99,102,241,0.18); border-radius: 12px; }
+    @media (max-width:900px) { .text-6xl { font-size: 3rem; } .text-5xl { font-size: 2rem; } }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+</head>
+<body class="h-full gradient-bg geometric-pattern text-white">
+<main id="main-wrapper" class="w-full h-full overflow-auto">
+  <!-- Hero Section -->
+  <section class="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-6 py-20">
+    <div class="absolute inset-0 opacity-20">
+      <div class="absolute top-20 left-10 w-72 h-72 bg-indigo-500 rounded-full filter blur-3xl floating"></div>
+      <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl floating" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="relative z-10 text-center max-w-6xl">
+      <div class="inline-block mb-6 px-6 py-2 bg-indigo-500 bg-opacity-20 border border-indigo-500 rounded-full text-sm font-medium">🌍 Innovation Territoriale</div>
+
+      <h1 id="site-title" class="text-6xl md:text-8xl font-bold mb-6 glow-text">Life Network</h1>
+      <p id="tagline" class="text-xl md:text-2xl text-gray-300 mb-16 max-w-3xl mx-auto">L'innovation au cœur des territoires</p>
+
+      <!-- Region Selector (avec underline animé) -->
+      <div class="relative inline-block mb-16 tabs-wrapper" id="tabs-wrapper">
+        <div class="tabs-inner" id="tabs-inner" role="tablist" aria-label="Choisir une région">
+          <button id="tab-paris" class="region-tab px-8 py-4 rounded-xl font-semibold text-lg transition-all active" data-region="paris" role="tab" tabindex="0" aria-selected="true">Paris</button>
+          <button id="tab-alsace" class="region-tab px-8 py-4 rounded-xl font-semibold text-lg transition-all" data-region="alsace" role="tab" tabindex="-1" aria-selected="false">Alsace</button>
+          <button id="tab-bzh" class="region-tab px-8 py-4 rounded-xl font-semibold text-lg transition-all" data-region="bzh" role="tab" tabindex="-1" aria-selected="false">Bretagne</button>
+        </div>
+        <div id="tab-indicator" class="tab-indicator" aria-hidden="true"></div>
+      </div>
+
+      <!-- Region Content -->
+      <div class="mb-16">
+        <!-- Paris Content -->
+        <div id="content-paris" class="region-content active fade-in">
+          <div class="card-3d rounded-2xl p-12 max-w-4xl mx-auto">
+            <div class="text-6xl mb-6">🗼</div>
+            <h2 id="paris-title" class="text-4xl md:text-5xl font-bold mb-6 glow-text">Life.Paris</h2>
+            <p id="paris-description" class="text-xl text-gray-300 leading-relaxed mb-8">
+              Au cœur de la capitale, Life.Paris cultive l'innovation urbaine et la créativité. Un hub où se rencontrent entrepreneurs, artistes et visionnaires pour réinventer la ville de demain.
+            </p>
+            <div class="grid md:grid-cols-3 gap-6 text-left">
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">💡</div>
+                <h4 class="font-bold mb-2">Innovation</h4>
+                <p class="text-sm text-gray-400">Startups et technologies émergentes</p>
+              </div>
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">🎨</div>
+                <h4 class="font-bold mb-2">Culture</h4>
+                <p class="text-sm text-gray-400">Art contemporain et création</p>
+              </div>
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">🌱</div>
+                <h4 class="font-bold mb-2">Durabilité</h4>
+                <p class="text-sm text-gray-400">Ville verte et responsable</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alsace Content -->
+        <div id="content-alsace" class="region-content">
+          <div class="card-3d rounded-2xl p-12 max-w-4xl mx-auto">
+            <div class="text-6xl mb-6">🏰</div>
+            <h2 id="alsace-title" class="text-4xl md:text-5xl font-bold mb-6 glow-text">Life.Alsace</h2>
+            <p id="alsace-description" class="text-xl text-gray-300 leading-relaxed mb-8">
+              Entre France et Allemagne, l'Alsace fusionne patrimoine et innovation. Life.Alsace valorise le savoir-faire local tout en développant les technologies de demain.
+            </p>
+            <div class="grid md:grid-cols-3 gap-6 text-left">
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">🍷</div>
+                <h4 class="font-bold mb-2">Gastronomie</h4>
+                <p class="text-sm text-gray-400">Traditions culinaires d'excellence</p>
+              </div>
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">⚙️</div>
+                <h4 class="font-bold mb-2">Industrie</h4>
+                <p class="text-sm text-gray-400">Innovation manufacturière</p>
+              </div>
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">🌍</div>
+                <h4 class="font-bold mb-2">Européen</h4>
+                <p class="text-sm text-gray-400">Hub transfrontalier</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bretagne Content -->
+        <div id="content-bzh" class="region-content">
+          <div class="card-3d rounded-2xl p-12 max-w-4xl mx-auto">
+            <div class="text-6xl mb-6">⚓</div>
+            <h2 id="bzh-title" class="text-4xl md:text-5xl font-bold mb-6 glow-text">Life.Bzh</h2>
+            <p id="bzh-description" class="text-xl text-gray-300 leading-relaxed mb-8">
+              Face à l'océan, la Bretagne conjugue tradition maritime et innovation technologique. Life.Bzh développe un écosystème unique autour des énergies marines et du numérique.
+            </p>
+            <div class="grid md:grid-cols-3 gap-6 text-left">
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">🌊</div>
+                <h4 class="font-bold mb-2">Maritime</h4>
+                <p class="text-sm text-gray-400">Énergies marines renouvelables</p>
+              </div>
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">💻</div>
+                <h4 class="font-bold mb-2">Tech</h4>
+                <p class="text-sm text-gray-400">Cybersécurité et télécoms</p>
+              </div>
+              <div class="bg-white bg-opacity-5 rounded-xl p-6">
+                <div class="text-3xl mb-3">🎵</div>
+                <h4 class="font-bold mb-2">Culture</h4>
+                <p class="text-sm text-gray-400">Identité bretonne vivante</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <section class="py-24 px-6 bg-black bg-opacity-30">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 id="cta-title" class="text-5xl md:text-6xl font-bold mb-6 glow-text">Restez connecté</h2>
+      <p id="cta-subtitle" class="text-xl text-gray-300 mb-12">Inscrivez-vous pour recevoir nos actualités</p>
+
+      <!-- Tally Form -->
+      <div class="cyber-border rounded-2xl pulse-glow max-w-2xl mx-auto">
+        <div class="bg-gradient-to-br from-indigo-900 to-purple-900 p-1 rounded-2xl">
+          <div class="bg-gray-900 bg-opacity-90 rounded-xl p-8">
+            <iframe data-tally-src="https://tally.so/embed/w4jE6J?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1"
+                    loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0"
+                    title="Newsletter signup" style="background: transparent;"></iframe>
+            <script>
+              var d=document,w="https://tally.so/widgets/embed.js",v=function(){
+                if(typeof Tally!="undefined") Tally.loadEmbeds();
+                else d.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){ e.src=e.dataset.tallySrc; });
+              };
+              if(typeof Tally!=="undefined") v();
+              else if(d.querySelector('script[src="'+w+'"]')==null){
+                var s=d.createElement("script"); s.src=w; s.onload=v; s.onerror=v; d.body.appendChild(s);
+              }
+            </script>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-8 px-6 border-t border-white border-opacity-10">
+    <div class="max-w-7xl mx-auto text-center">
+      <p id="footer-text" class="text-gray-400 text-sm">Produit de CircularOS.eu</p>
+    </div>
+  </footer>
+</main>
+
+<script>
+  // détection automatique de la région depuis le hostname ou ?r= query param
+  function detectRegionFromHostOrQuery() {
+    const host = (location.hostname || '').toLowerCase();
+    const params = new URLSearchParams(location.search);
+    const q = (params.get('r') || '').toLowerCase();
+
+    if (q === 'paris' || q === 'alsace' || q === 'bzh') return q;
+    if (host.includes('paris')) return 'paris';
+    if (host.includes('alsace') || host.includes('strasbourg')) return 'alsace';
+    if (host.includes('bzh') || host.includes('bre') || host.includes('bretagne')) return 'bzh';
+    return 'paris';
+  }
+
+  // active un onglet et met à jour l'indicateur
+  function activateRegionTab(region, focusTab = false) {
+    const tabs = Array.from(document.querySelectorAll('.region-tab'));
+    const contents = document.querySelectorAll('.region-content');
+
+    tabs.forEach(t => {
+      const isActive = t.dataset.region === region;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      t.setAttribute('tabindex', isActive ? '0' : '-1');
+      if (isActive && focusTab) t.focus();
+    });
+
+    contents.forEach(c => c.classList.toggle('active', c.id === `content-${region}`));
+
+    // mise à jour titre
+    const titleMap = {
+      paris: 'Life.Paris — Innovation urbaine',
+      alsace: 'Life.Alsace — Tradition & industrie',
+      bzh: 'Life.Bzh — Économie maritime & agricole'
+    };
+    const siteTitleEl = document.getElementById('site-title');
+    if (siteTitleEl) siteTitleEl.textContent = titleMap[region] || 'Life Network';
+
+    updateIndicator();
+  }
+
+  // positionne et redimensionne l'indicateur sous l'onglet actif
+  function updateIndicator() {
+    const tabsInner = document.getElementById('tabs-inner');
+    const indicator = document.getElementById('tab-indicator');
+    if (!tabsInner || !indicator) return;
+
+    const activeTab = tabsInner.querySelector('.region-tab.active');
+    if (!activeTab) {
+      indicator.style.width = '0px';
+      return;
+    }
+
+    // calcul relatif à tabsInner
+    const tabsRect = tabsInner.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    const left = tabRect.left - tabsRect.left + tabsInner.scrollLeft;
+    const width = Math.max(28, tabRect.width - 12); // petit padding pour style
+
+    indicator.style.left = `${left + 6}px`;
+    indicator.style.width = `${width}px`;
+  }
+
+  // navigation clavier : left/right pour changer d'onglet, Enter/Espace pour activer
+  function setupKeyboardNavigation() {
+    const tabs = Array.from(document.querySelectorAll('.region-tab'));
+    if (!tabs.length) return;
+
+    // keydown sur le container pour gérer navigation
+    const container = document.getElementById('tabs-inner');
+    container.addEventListener('keydown', (ev) => {
+      const KEY_LEFT = 37, KEY_RIGHT = 39, KEY_ENTER = 13, KEY_SPACE = 32, KEY_HOME = 36, KEY_END = 35;
+      const activeIndex = tabs.findIndex(t => t.classList.contains('active'));
+      let newIndex = -1;
+
+      if (ev.keyCode === KEY_LEFT) {
+        newIndex = (activeIndex <= 0) ? tabs.length - 1 : activeIndex - 1;
+        ev.preventDefault();
+        activateRegionTab(tabs[newIndex].dataset.region, true);
+      } else if (ev.keyCode === KEY_RIGHT) {
+        newIndex = (activeIndex === tabs.length - 1) ? 0 : activeIndex + 1;
+        ev.preventDefault();
+        activateRegionTab(tabs[newIndex].dataset.region, true);
+      } else if (ev.keyCode === KEY_HOME) {
+        ev.preventDefault();
+        activateRegionTab(tabs[0].dataset.region, true);
+      } else if (ev.keyCode === KEY_END) {
+        ev.preventDefault();
+        activateRegionTab(tabs[tabs.length - 1].dataset.region, true);
+      } else if (ev.keyCode === KEY_ENTER || ev.keyCode === KEY_SPACE) {
+        // already activated on navigation; ensure focus
+        ev.preventDefault();
+        const focused = document.activeElement;
+        if (focused && focused.classList.contains('region-tab')) {
+          activateRegionTab(focused.dataset.region, true);
+        }
+      }
+    });
+
+    // make tabs focusable with mouse click
+    tabs.forEach(t => {
+      t.addEventListener('click', () => { activateRegionTab(t.dataset.region, true); });
+      // allow focus on click
+      t.addEventListener('mousedown', () => { t.setAttribute('tabindex', '0'); });
+    });
+  }
+
+  // gestion du resize pour repositionner l'indicateur
+  window.addEventListener('resize', () => { updateIndicator(); });
+
+  // initialisation des onglets clic + détection auto
+  (function initRegionTabs() {
+    // click handlers (for non-keyboard activation)
+    document.querySelectorAll('.region-tab').forEach(tab => {
+      tab.addEventListener('click', () => activateRegionTab(tab.dataset.region, true));
+    });
+
+    // setup keyboard navigation
+    setupKeyboardNavigation();
+
+    // detect region from host or query and activate
+    const region = detectRegionFromHostOrQuery();
+    activateRegionTab(region);
+
+    // small delay to ensure layout computed before indicator
+    setTimeout(updateIndicator, 60);
+  })();
+
+  // elementSdk / data SDK integration (inchangé)
+  const defaultConfig = {
+    background_color: "#0f0c29",
+    surface_color: "#1a1a2e",
+    text_color: "#ffffff",
+    primary_action_color: "#6366f1",
+    secondary_action_color: "#8b5cf6",
+    font_family: "Space Grotesk",
+    font_size: 16,
+    site_title: "Life Network",
+    tagline: "L'innovation au cœur des territoires",
+    paris_title: "Life.Paris",
+    paris_description: "Au cœur de la capitale, Life.Paris cultive l'innovation urbaine et la créativité.",
+    alsace_title: "Life.Alsace",
+    alsace_description: "Entre France et Allemagne, l'Alsace fusionne patrimoine et innovation.",
+    bzh_title: "Life.Bzh",
+    bzh_description: "Face à l'océan, la Bretagne conjugue tradition maritime et innovation technologique.",
+    cta_title: "Restez connecté",
+    cta_subtitle: "Inscrivez-vous pour recevoir nos actualités",
+    footer_text: "Produit de CircularOS.eu"
+  };
+
+  async function onConfigChange(config) {
+    const baseSize = config.font_size || defaultConfig.font_size;
+    const customFont = config.font_family || defaultConfig.font_family;
+    document.body.style.fontFamily = `${customFont}, sans-serif`;
+    const bg = config.background_color || defaultConfig.background_color;
+    const text = config.text_color || defaultConfig.text_color;
+    document.getElementById('main-wrapper').style.background = `linear-gradient(135deg, ${bg} 0%, ${bg} 50%, ${bg} 100%)`;
+    document.body.style.color = text;
+    document.getElementById('site-title').textContent = config.site_title || defaultConfig.site_title;
+    document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+    document.getElementById('paris-title').textContent = config.paris_title || defaultConfig.paris_title;
+    document.getElementById('paris-description').textContent = config.paris_description || defaultConfig.paris_description;
+    document.getElementById('alsace-title').textContent = config.alsace_title || defaultConfig.alsace_title;
+    document.getElementById('alsace-description').textContent = config.alsace_description || defaultConfig.alsace_description;
+    document.getElementById('bzh-title').textContent = config.bzh_title || defaultConfig.bzh_title;
+    document.getElementById('bzh-description').textContent = config.bzh_description || defaultConfig.bzh_description;
+    document.getElementById('cta-title').textContent = config.cta_title || defaultConfig.cta_title;
+    document.getElementById('cta-subtitle').textContent = config.cta_subtitle || defaultConfig.cta_subtitle;
+    document.getElementById('footer-text').textContent = config.footer_text || defaultConfig.footer_text;
+    const h1 = document.querySelectorAll('h1'); h1.forEach(h => h.style.fontSize = `${baseSize * 4}px`);
+    const h2 = document.querySelectorAll('h2'); h2.forEach(h => h.style.fontSize = `${baseSize * 3}px`);
+    const paragraphs = document.querySelectorAll('p'); paragraphs.forEach(p => p.style.fontSize = `${baseSize}px`);
+  }
+
+  function mapToCapabilities(config) {
+    return {
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); } },
+        { get: () => config.surface_color || defaultConfig.surface_color, set: (value) => { config.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); } },
+        { get: () => config.text_color || defaultConfig.text_color, set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); } },
+        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (value) => { config.primary_action_color = value; window.elementSdk.setConfig({ primary_action_color: value }); } },
+        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (value) => { config.secondary_action_color = value; window.elementSdk.setConfig({ secondary_action_color: value }); } }
+      ],
+      borderables: [],
+      fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (value) => { config.font_family = value; window.elementSdk.setConfig({ font_family: value }); } },
+      fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (value) => { config.font_size = value; window.elementSdk.setConfig({ font_size: value }); } }
+    };
+  }
+
+  function mapToEditPanelValues(config) {
+    return new Map([
+      ["site_title", config.site_title || defaultConfig.site_title],
+      ["tagline", config.tagline || defaultConfig.tagline],
+      ["paris_title", config.paris_title || defaultConfig.paris_title],
+      ["paris_description", config.paris_description || defaultConfig.paris_description],
+      ["alsace_title", config.alsace_title || defaultConfig.alsace_title],
+      ["alsace_description", config.alsace_description || defaultConfig.alsace_description],
+      ["bzh_title", config.bzh_title || defaultConfig.bzh_title],
+      ["bzh_description", config.bzh_description || defaultConfig.bzh_description],
+      ["cta_title", config.cta_title || defaultConfig.cta_title],
+      ["cta_subtitle", config.cta_subtitle || defaultConfig.cta_subtitle],
+      ["footer_text", config.footer_text || defaultConfig.footer_text]
+    ]);
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({ defaultConfig, onConfigChange, mapToCapabilities, mapToEditPanelValues });
+  }
+</script>
+
+<!-- Cloudflare-like small iframe script (preserve if required by infra) -->
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ae57015f60c6f0a',t:'MTc2NTc5NjQzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>
